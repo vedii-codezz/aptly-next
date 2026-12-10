@@ -62,21 +62,48 @@ test.describe("narrow phone (390px)", () => {
 
   test("the status key and its section fit inside the screen", async ({ page }) => {
     await page.goto("/");
-    const section = page.locator("section[aria-labelledby=how]");
+    const section = page.locator("section#sample");
     await section.scrollIntoViewIfNeeded();
     await page.waitForTimeout(900);
     const overflow = await section.evaluate((sec) => {
       const width = document.documentElement.clientWidth;
       return [...sec.querySelectorAll<HTMLElement>("*")]
-        .filter((el) => !el.closest("[aria-hidden=true]") && el.getClientRects().length)
+        .filter((el) => !el.closest("[aria-hidden=true], .sr-only") && el.getClientRects().length)
         .filter((el) => el.getBoundingClientRect().right > width + 0.5 || el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible")
         .map((el) => `${el.tagName} "${el.textContent?.trim().slice(0, 30)}"`);
     });
     expect(overflow).toEqual([]);
     // Each description sits inside the viewport, wrapping instead of running off the edge.
-    const dd = await section.locator("dd").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
-    expect(dd.length).toBe(4);
-    expect(dd.every((r) => r <= 390)).toBe(true);
+    const key = await section.getByRole("group", { name: "Filter the sample by status" }).getByRole("button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+    expect(key.length).toBe(4);
+    expect(key.every((r) => r <= 390)).toBe(true);
+  });
+
+  test("the whole landing page never scrolls sideways", async ({ page }) => {
+    await page.goto("/");
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= h; y += 400) {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      await page.waitForTimeout(40);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("the sample shows three rows until asked for all of them", async ({ page }) => {
+    await page.goto("/");
+    const rows = page.locator("#sample [data-row]");
+    await expect(rows.filter({ visible: true })).toHaveCount(3);
+    await page.getByRole("button", { name: "Show all 8 requirements" }).click();
+    await expect(rows.filter({ visible: true })).toHaveCount(8);
+    await expect(rows.nth(3)).toBeFocused();
+  });
+
+  test("no pinning on phones, and the section index gives way to a progress rule", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(600);
+    expect(await page.locator(".pin-spacer").count()).toBe(0);
+    await expect(page.getByRole("navigation", { name: "Sections" })).toBeHidden();
+    await expect(page.locator("[data-progress]")).toBeAttached();
   });
 
   test("decorative marks stay clear of text and buttons", async ({ page }) => {
@@ -97,6 +124,99 @@ test.describe("narrow phone (390px)", () => {
 });
 
 
+test.describe("landing interactions", () => {
+  test("try the rules: on-site No flips the verdict, and a low GPA fails its row", async ({ page }) => {
+    await page.goto("/");
+    const demo = page.locator("[data-demo]");
+    const stamp = demo.locator("[data-demo-stamp]").last();
+    const row = (name: string) => demo.locator("[data-demo-row]", { hasText: name });
+    await expect(stamp).toHaveText("YOU CAN APPLY");
+    await demo.getByRole("group", { name: /on-site in Bengaluru/ }).getByText("No", { exact: true }).click();
+    await expect(stamp).toHaveText("NOT CURRENTLY ELIGIBLE");
+    await expect(row("On-site")).toContainText("Failed");
+    await demo.getByRole("group", { name: /on-site in Bengaluru/ }).getByText("Not sure", { exact: true }).click();
+    await expect(stamp).toHaveText("POSSIBLY ELIGIBLE");
+    await expect(row("On-site")).toContainText("Unknown");
+    await demo.getByRole("group", { name: /on-site in Bengaluru/ }).getByText("Yes", { exact: true }).click();
+    // The slider works from the keyboard: 8.6 down to 7.9 is seven steps.
+    const slider = demo.getByRole("slider", { name: "CGPA" });
+    await slider.focus();
+    for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowLeft");
+    await expect(demo.locator("output")).toHaveText("7.9 / 10");
+    await expect(row("CGPA")).toContainText("Failed");
+    await expect(stamp).toHaveText("NOT CURRENTLY ELIGIBLE");
+  });
+
+  test("the status key filters the sample report's rows", async ({ page }) => {
+    await page.goto("/");
+    const rows = page.locator("#sample [data-row]");
+    await expect(rows).toHaveCount(8);
+    const partial = page.getByRole("button", { name: /^Partial/ });
+    await partial.click();
+    await expect(partial).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("Partial");
+    await page.getByRole("button", { name: /^Matched/ }).click();
+    await expect(rows).toHaveCount(6);
+    for (const text of await rows.allInnerTexts()) expect(text).toContain("Matched");
+    await page.getByRole("button", { name: /^Failed/ }).click();
+    await expect(rows).toHaveCount(0);
+    await expect(page.getByText("Nothing in this sample failed.")).toBeVisible();
+    await page.getByRole("button", { name: "Show all 8" }).click();
+    await expect(rows).toHaveCount(8);
+  });
+
+  test("hovering, focusing or tapping a row lights up the resume words it matched", async ({ page }) => {
+    await page.goto("/");
+    const row = page.locator("#sample [data-row]", { hasText: "Proficiency in Python or C++" });
+    await row.scrollIntoViewIfNeeded();
+    const lit = () => row.locator(".hit").evaluateAll((els) => els.map((e) => Number(getComputedStyle(e, "::before").opacity)));
+    expect((await row.locator(".hit").allInnerTexts()).slice(0, 2)).toEqual(["Python", "C++"]);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(300);
+    expect((await lit()).every((o) => o === 0)).toBe(true);
+    await row.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await page.waitForTimeout(300);
+    expect((await lit()).every((o) => o > 0.3)).toBe(true);
+  });
+
+  test("the 78% shuffles, then is struck out again", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(1800);
+    const score = page.locator("[data-percentage] [data-score]");
+    await page.locator("[data-percentage]").click();
+    await page.waitForTimeout(200);
+    expect(await score.innerText()).not.toBe("78%");
+    await page.waitForTimeout(1200);
+    expect(await score.innerText()).toBe("78%");
+  });
+
+  test("the method section pins for at most 1.5 screens", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "pins on desktop only");
+    await page.goto("/");
+    await page.waitForTimeout(600);
+    const { extra, vh } = await page.evaluate(() => ({
+      extra: document.querySelector(".pin-spacer")!.getBoundingClientRect().height - document.querySelector("[data-pin]")!.getBoundingClientRect().height,
+      vh: window.innerHeight,
+    }));
+    expect(extra).toBeGreaterThan(0);
+    expect(extra).toBeLessThanOrEqual(1.5 * vh);
+  });
+
+  test("the section index marks where you are and jumps on click", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/");
+    const index = page.getByRole("navigation", { name: "Sections" });
+    await expect(index.getByRole("link", { name: "01 Story" })).toHaveAttribute("aria-current", "true");
+    await index.getByRole("link", { name: "04 Sample" }).click();
+    await expect(page).toHaveURL(/#sample$/);
+    await expect(index.getByRole("link", { name: "04 Sample" })).toHaveAttribute("aria-current", "true");
+    await expect(index.getByRole("link", { name: "01 Story" })).not.toHaveAttribute("aria-current", "true");
+  });
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -106,10 +226,38 @@ test.describe("reduced motion", () => {
     const state = await page.evaluate(() => ({
       strike: getComputedStyle(document.querySelector("[data-strike]")!).transform,
       line: getComputedStyle(document.querySelector("[data-draw-line]")!).transform,
-      rows: [...document.querySelectorAll("[data-ledger-row]")].map((e) => getComputedStyle(e).opacity),
-      gsapStyles: [...document.querySelectorAll("[data-strike],[data-draw-line],[data-ledger-row],[data-rise]")].filter((e) => e.getAttribute("style")).length,
+      scene: [...document.querySelectorAll("[data-step],[data-scan],[data-lift],[data-stamp]")].map((e) => getComputedStyle(e).opacity),
+      gsapStyles: [...document.querySelectorAll("[data-strike],[data-draw-line],[data-step],[data-scan],[data-lift],[data-stamp],[data-rise],[data-parallax]")].filter((e) => e.getAttribute("style")).length,
+      pinned: document.querySelectorAll(".pin-spacer").length,
     }));
-    expect(state).toEqual({ strike: "none", line: "none", rows: ["1", "1", "1"], gsapStyles: 0 });
+    expect(state.scene.length).toBe(15);
+    expect(state).toEqual({ strike: "none", line: "none", scene: Array(15).fill("1"), gsapStyles: 0, pinned: 0 });
+  });
+
+  for (const path of ["/", "/report/sample"]) {
+    test(`${path} hydrates without errors`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && !m.text().includes("favicon") && !m.location().url.includes("favicon") && errors.push(m.text()));
+      await page.goto(path);
+      await page.waitForTimeout(800);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("interactions still work, instantly", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("group", { name: /on-site in Bengaluru/ }).getByText("No", { exact: true }).click();
+    await expect(page.locator("[data-demo-stamp]")).toHaveText("NOT CURRENTLY ELIGIBLE");
+    expect(await page.locator("[data-demo-stamp]").count()).toBe(1);
+    await page.getByRole("button", { name: /^Unknown/ }).click();
+    await expect(page.locator("[data-row]")).toHaveCount(1);
+    // No magnetic pull: the button stays put under a nearby mouse.
+    const cta = page.locator("#story [data-magnetic] a");
+    const box = (await cta.boundingBox())!;
+    await page.mouse.move(box.x + box.width + 8, box.y + box.height / 2);
+    await page.waitForTimeout(300);
+    expect(await cta.evaluate((a) => getComputedStyle(a.parentElement!).transform)).toBe("none");
   });
 
   test("report verdict and rows appear at once, with no running animations", async ({ page }) => {

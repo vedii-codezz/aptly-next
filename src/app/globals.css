@@ -150,6 +150,12 @@
   [data-line],
   [data-parallax],
   [data-step-num],
+  [data-step],
+  [data-draw-line],
+  [data-scan],
+  [data-lift],
+  [data-stamp],
+  [data-strike],
   [data-hero-after] {
     opacity: 1 !important;
     transform: none !important;
@@ -157,10 +163,45 @@
   [data-reveal="stamp"] {
     transform: rotate(-4deg) !important;
   }
-  [data-progress] {
+  [data-progress],
+  nav[aria-label="Sections"] {
     display: none;
+  }
+  .pin-spacer {
+    padding: 0 !important;
+    height: auto !important;
   }
   header nav {
     display: none;
   }
+}
+
+/* Landing sample: the exact resume words a requirement matched, lit on hover, keyboard focus or tap. */
+.hit {
+  position: relative;
+  isolation: isolate;
+}
+.hit::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  z-index: -1;
+  background: var(--gold);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transform-origin: left;
+  transition: opacity 200ms ease, transform 250ms ease;
+}
+[data-row]:is(:focus-visible, [data-active]) .hit::before {
+  opacity: var(--hit-opacity, 0.55);
+  transform: none;
+}
+@media (hover: hover) {
+  [data-row]:hover .hit::before {
+    opacity: var(--hit-opacity, 0.55);
+    transform: none;
+  }
+}
+[data-theme="dark"] {
+  --hit-opacity: 0.4;
 }
