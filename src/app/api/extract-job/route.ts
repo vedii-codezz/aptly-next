@@ -12,6 +12,10 @@ const responseJsonSchema = z.toJSONSchema(OpportunityExtractionSchema, { io: "in
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
+  // Only the job posting may reach Gemini. Anything else (resume, profile, details) is refused, not ignored.
+  if (body && typeof body === "object" && Object.keys(body).some((k) => k !== "text")) {
+    return NextResponse.json({ success: false, error: "Only the job description is accepted here." }, { status: 400 });
+  }
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text) {
     return NextResponse.json({ success: false, error: "Paste the job description first." }, { status: 400 });

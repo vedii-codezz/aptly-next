@@ -4,7 +4,7 @@ const suites = [
   'test-scenarios', 'test-phase4-scenarios', 'test-phase5-scenarios',
   'test-phase6-scenarios', 'test-ux-flow', 'test-phase7-scenarios',
   'test-parse-file', 'test-report-integrity', 'test-parser-route', 'test-final-blockers',
-  'test-extraction', 'test-profile-input', 'test-skills-decision', 'test-skill-match',
+  'test-extraction', 'test-profile-input', 'test-skills-decision', 'test-skill-match', 'test-gemini-boundary',
 ];
 const selected = process.argv.slice(2);
 if (selected.some(s => !suites.includes(s))) throw new Error('Unknown test suite');

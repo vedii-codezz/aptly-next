@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { OpportunityRequirement } from "@/types/opportunity";
 import type { RequirementResumeTrace, ResumeSectionType } from "@/types/resume";
 import type { RequirementTrace } from "@/types/trace";
@@ -32,10 +32,13 @@ export function RequirementRow({
 }) {
   const quotes = resumeTrace?.resumeEvidenceLocations ?? [];
   const rule = trace?.decision.comparisonLogic || trace?.interpretation.normalizedRule;
+  // Reduced motion: rows are simply there, not waiting to be scrolled into view.
+  const reduce = useReducedMotion();
 
   return (
     <motion.li
-      initial={{ opacity: 0, y: 10 }}
+      data-reveal="row"
+      initial={reduce ? false : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}

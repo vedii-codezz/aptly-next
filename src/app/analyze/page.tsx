@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { JobInput } from "@/components/analyze/JobInput";
 import { RequirementReview } from "@/components/analyze/RequirementReview";
 import { MIN_RESUME_CHARS, ResumeInput } from "@/components/analyze/ResumeInput";
@@ -34,16 +34,24 @@ export default function AnalyzePage() {
   const [extraction, setExtraction] = useState<OpportunityExtractionOutput | null>(null);
   const [parsed, setParsed] = useState<{ resume: ResumeDocument; profile: StudentProfile } | null>(null);
   const [details, setDetails] = useState<Details | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
+  const navigated = useRef(false);
+  const reduce = useReducedMotion();
+  // Reduced motion: steps swap at once, with no slide or fade.
+  const stepMotion = (dx: number) =>
+    reduce ? { initial: false as const } : { initial: { opacity: 0, x: dx }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: dx }, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const } };
+  // Each step's heading mounts only after the previous step's exit animation, so it takes focus when it appears.
+  const focusOnMount = useCallback((el: HTMLHeadingElement | null) => {
+    if (el && navigated.current) el.focus({ preventScroll: true });
+  }, []);
 
-  // Move focus to the new step's heading so screen readers and keyboards follow the step change.
+  // After a step change, move focus to the new step so screen readers and keyboards follow it.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    navigated.current = true;
     window.scrollTo({ top: 0 });
   }, [step]);
 
@@ -107,14 +115,11 @@ export default function AnalyzePage() {
           <motion.form
             key="inputs"
             onSubmit={readRequirements}
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            {...stepMotion(-16)}
             className="mt-10 border-t border-ink pt-8"
             aria-labelledby="step-heading"
           >
-            <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="sr-only">
+            <h2 id="step-heading" ref={focusOnMount} tabIndex={-1} className="sr-only">
               Step 1: your resume and the job
             </h2>
             <div className="grid gap-10 lg:grid-cols-2">
@@ -150,13 +155,10 @@ export default function AnalyzePage() {
         ) : (
           <motion.div
             key="review"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 16 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            {...stepMotion(16)}
             className="mt-10 border-t border-ink pt-8"
           >
-            <h2 ref={headingRef} tabIndex={-1} className="font-serif text-4xl leading-tight tracking-tight focus:outline-none">
+            <h2 ref={focusOnMount} tabIndex={-1} className="font-serif text-4xl leading-tight tracking-tight focus:outline-none">
               {extraction?.title || "What the posting asks for"}
             </h2>
             {extraction?.organization && <p className="mt-1 text-ink-2">{extraction.organization}</p>}

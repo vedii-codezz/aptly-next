@@ -71,6 +71,13 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    /* Server-rendered reveal states (opacity 0, offset) are overridden before any JS runs. */
+    [data-reveal] {
+      opacity: 1 !important;
+    }
+    [data-reveal="row"] {
+      transform: none !important;
+    }
   }
 }
 

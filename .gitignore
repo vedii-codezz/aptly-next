@@ -33,3 +33,7 @@ next-env.d.ts
 
 # playwright screenshots
 /.playwright-mcp/
+
+# playwright test output
+/test-results/
+/playwright-report/

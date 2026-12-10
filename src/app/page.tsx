@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollFrame } from "@/components/landing/ScrollFrame";
 import { ScrollMoments } from "@/components/landing/ScrollMoments";
 import { Receipt, StatusMark } from "@/components/report/marks";
 import { RequirementRow } from "@/components/report/RequirementRow";
@@ -141,14 +142,14 @@ export default function Home() {
       <section id="sample" aria-labelledby="sample-title" className="mx-auto max-w-5xl scroll-mt-20 px-5 py-20 sm:px-8 md:py-28">
         <h2 id="sample-title" className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">A real report, on demo data</h2>
         <p className="mt-4 max-w-2xl text-ink-2">
-          A fictional student against a fictional internship, decided by the same rules your report uses. Scroll inside the page below.
+          A fictional student against a fictional internship, decided by the same rules your report uses.<span className="hidden md:inline"> Scroll inside the page below.</span>
         </p>
         <div data-rise className="mt-10 border border-ink bg-paper shadow-[6px_6px_0_var(--rule)]">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-3 font-mono text-xs text-ink-2 sm:px-8">
             <span>{sample.opportunity.title}</span>
             <span>{sample.opportunity.organization}</span>
           </div>
-          <div tabIndex={0} role="region" aria-label="Sample report, scrollable" className="max-h-[72vh] overflow-y-auto px-5 py-8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:px-8">
+          <ScrollFrame label="Sample report">
             <Verdict analysis={analysis} strategy={strategy} />
             <h3 className="mt-14 font-mono text-sm text-ink-2">Requirement by requirement · {ordered.length}</h3>
             <ul className="mt-2 border-t border-rule">
@@ -156,7 +157,7 @@ export default function Home() {
                 <RequirementRow key={r.id} requirement={r} trace={traceById.get(r.id)} resumeTrace={resumeById.get(r.id)} />
               ))}
             </ul>
-          </div>
+          </ScrollFrame>
         </div>
         <p className="mt-6">
           <Link href="/report/sample" className="underline decoration-rule underline-offset-4 hover:decoration-ink">

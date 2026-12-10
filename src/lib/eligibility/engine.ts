@@ -625,7 +625,7 @@ export function evaluateEligibility(
   // Calculate Verdict
   let verdict: VerdictType = "CAN_APPLY";
   let badgeLabel = "YOU CAN APPLY";
-  let headline = "Eligible for Application";
+  let headline = "You can apply. You meet every eligibility rule.";
   let summary = "";
   let eligibilitySummary = "";
   let competitivenessSummary = "";
@@ -654,21 +654,21 @@ export function evaluateEligibility(
   if (mandatorySummary.failed > 0) {
     verdict = "NOT_CURRENTLY_ELIGIBLE";
     badgeLabel = "NOT CURRENTLY ELIGIBLE";
-    headline = "Hard Eligibility Constraints Not Met";
+    headline = mandatorySummary.failed === 1 ? "You can't apply yet. One hard requirement isn't met." : `You can't apply yet. ${mandatorySummary.failed} hard requirements aren't met.`;
     eligibilitySummary = `You do not satisfy ${mandatorySummary.failed} mandatory eligibility requirement(s). Review the failed criteria before submitting an application.`;
     competitivenessSummary =
       "Address fundamental eligibility blockers first before optimizing application materials.";
   } else if (!mandatorySummary.allMatched) {
     verdict = "POSSIBLY_ELIGIBLE";
     badgeLabel = "POSSIBLY ELIGIBLE";
-    headline = "Eligible on Known Criteria — Verify Missing Information";
+    headline = "You may be able to apply. A few required details are unknown.";
     eligibilitySummary = mandatorySummary.message;
     competitivenessSummary =
       "Eligibility and competitiveness are separate. Review the evaluated evidence and verify unresolved mandatory requirements.";
   } else {
     verdict = "CAN_APPLY";
     badgeLabel = "YOU CAN APPLY";
-    headline = "All Mandatory Requirements Met";
+    headline = "You can apply. You meet every eligibility rule.";
     eligibilitySummary = mandatorySummary.message;
     competitivenessSummary =
       "Focus on strengthening your application positioning, addressing preferred skill gaps, and polishing your resume bullets.";

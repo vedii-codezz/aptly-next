@@ -277,7 +277,7 @@ export function buildStrategyPlan(
   // 1. "Apply Now or Improve First?" Signature Decision
   let applyDecision: ApplyDecisionState = "APPLY_NOW";
   let badgeLabel = "APPLY NOW";
-  let headline = "Ready to Apply — Do Not Delay for Preferred Gaps";
+  let headline = "Apply now. Preferred skills won't block you.";
   let reasoning =
     mandatory.message + " Preferred qualifications affect competitiveness separately. Review application materials before submission.";
   let urgencyText = "Ready to submit once materials are formatted.";
@@ -285,14 +285,14 @@ export function buildStrategyPlan(
   if (isMandatoryFailed) {
     applyDecision = "RESOLVE_ELIGIBILITY_FIRST";
     badgeLabel = "RESOLVE ELIGIBILITY FIRST";
-    headline = "Hard Eligibility Blockers Present";
+    headline = "Check the blocking requirements first.";
     reasoning =
       mandatory.message + " Review the failed requirements and their category-specific actions before submitting.";
     urgencyText = "Review the actual mandatory constraints and whether they can be resolved honestly.";
   } else if (isMandatoryUnknown) {
     applyDecision = "FIX_ONE_THING_FIRST";
     badgeLabel = mandatory.unknown + mandatory.partial > 1 ? "VERIFY REQUIREMENTS FIRST" : "FIX ONE THING FIRST";
-    headline = "Verify Unresolved Mandatory Requirements Before Submitting";
+    headline = "Confirm the missing details before you apply.";
     reasoning = mandatory.message;
     urgencyText = "Confirm the missing details before you apply.";
   }

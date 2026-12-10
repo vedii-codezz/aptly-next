@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { AnalysisResult, VerdictType } from "@/types/analysis";
 import type { StrategyPlan } from "@/types/improvement";
 import { StatusGlyph, statusText } from "./marks";
@@ -14,12 +14,14 @@ const stampTone: Record<VerdictType, string> = {
 export function Verdict({ analysis, strategy }: { analysis: AnalysisResult; strategy: StrategyPlan }) {
   const { verdict, evaluatedRequirements } = analysis;
   const { stats } = verdict;
+  const reduce = useReducedMotion();
 
   return (
     <div>
       <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
         <motion.p
-          initial={{ opacity: 0, scale: 1.7, rotate: -12 }}
+          data-reveal
+          initial={reduce ? false : { opacity: 0, scale: 1.7, rotate: -12 }}
           animate={{ opacity: 1, scale: 1, rotate: -4 }}
           transition={{ type: "spring", stiffness: 420, damping: 20, mass: 0.9, delay: 0.2 }}
           className={`justify-self-start border-[3px] border-double border-current px-5 py-3 font-mono text-xl font-medium tracking-wide uppercase sm:text-2xl ${stampTone[verdict.verdict]}`}

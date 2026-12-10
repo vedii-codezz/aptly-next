@@ -88,4 +88,15 @@ const expResult = evaluateEligibility(caseProfile, { ...caseOpp, requirements: [
 check(expResult.evaluatedRequirements[0].status === "MATCHED", "experience naming a skill shown in a project is MATCHED, not left UNKNOWN");
 const plainExp = req("hack", "EXPERIENCE", "BONUS", "Hackathon involvement", {});
 check(evaluateEligibility(caseProfile, { ...caseOpp, requirements: [plainExp] }).evaluatedRequirements[0].status === "UNKNOWN", "experience without named skills keeps the default UNKNOWN");
+// Verdict and next-move headlines are plain sentences, not Title Case.
+const sentence = (h: string) => /^[A-Z][^A-Z]*(?:\. [A-Z][^A-Z]*)*[.]$/.test(h.replace(/\b(GPA|CGPA|AI)\b/g, "x"));
+check(caseResult.verdict.headline === "You can apply. You meet every eligibility rule.", "can-apply headline is plain");
+check(evaluateEligibility(noOnSite, opp).verdict.headline === "You can't apply yet. One hard requirement isn't met.", "blocked headline counts the hard requirement");
+check(evaluateEligibility(defaultStudentProfile, base).verdict.headline === "You may be able to apply. A few required details are unknown.", "unknown-details headline is plain");
+const headlines = [a.verdict, evaluateEligibility(noOnSite, opp).verdict, evaluateEligibility(lowGpa, opp).verdict].map((v) => v.headline);
+const unknownProfile = structuredClone(defaultStudentProfile);
+const unknownOpp = evaluateEligibility(unknownProfile, base);
+headlines.push(unknownOpp.verdict.headline, buildStrategyPlan(unknownOpp, base, unknownProfile).applyDecision.headline,
+  buildStrategyPlan(a, opp, profile).applyDecision.headline, buildStrategyPlan(evaluateEligibility(noOnSite, opp), opp, noOnSite).applyDecision.headline);
+check(headlines.every(sentence), `every headline is sentence case: ${headlines.join(" | ")}`);
 console.log(`SKILLS DECISION (with case file): ${n}/${n} tests passed`);
