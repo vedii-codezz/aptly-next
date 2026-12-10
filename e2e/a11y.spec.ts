@@ -79,9 +79,10 @@ test.describe("reduced motion", () => {
     expect(await look()).toEqual(first);
   });
 
+  // Ignores the 0.01ms transitions the reduced-motion CSS leaves behind; real fades last 250ms+.
   test("analyze step change does not animate", async ({ page }) => {
     await toReview(page);
-    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && Number(a.effect?.getTiming().duration) > 50).length);
     expect(running).toBe(0);
   });
 });
