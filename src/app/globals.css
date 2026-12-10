@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light: warm paper, iron-gall ink. Status inks are tuned for >= 4.5:1 on --paper and --paper-2. */
+:root {
+  --paper: #f4efe5;
+  --paper-2: #ebe4d6;
+  --ink: #1d1a16;
+  --ink-2: #5b544a;
+  --rule: #d3c9b7;
+  --matched: #2c6446;
+  --partial: #82540a;
+  --failed: #a1352a;
+  --unknown: #475468;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #15130f;
+  --paper-2: #1f1c17;
+  --ink: #ebe4d7;
+  --ink-2: #a69d8e;
+  --rule: #3a342b;
+  --matched: #82c39c;
+  --partial: #dcab5e;
+  --failed: #e8877a;
+  --unknown: #a9b6c9;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-matched: var(--matched);
+  --color-partial: var(--partial);
+  --color-failed: var(--failed);
+  --color-unknown: var(--unknown);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Scroll-in rows start at opacity 0; a printed report must show every row. */
+@media print {
+  [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  header nav {
+    display: none;
+  }
+}
