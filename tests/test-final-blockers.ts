@@ -43,10 +43,16 @@ test('matching city without availability remains UNKNOWN', () => assert.equal(lo
 test('explicit on-site confirmation and matching city MATCH', () => assert.equal(location('Bengaluru', true).evaluatedRequirements[0].status, 'MATCHED'));
 test('explicit inability to attend on-site FAILS', () => assert.equal(location('Bengaluru', false).evaluatedRequirements[0].status, 'FAILED'));
 test('different city without confirmation remains UNKNOWN', () => assert.equal(location('Delhi', undefined).evaluatedRequirements[0].status, 'UNKNOWN'));
-test('different city is not assumed unable to commute', () => assert.equal(location('Delhi', true).evaluatedRequirements[0].status, 'PARTIAL'));
-test('no candidate city is invented', () => {
+// Changed 2026-12-10 (product decision): these two cases used to expect PARTIAL (different city) and UNKNOWN (no city).
+// The analyze form asks "Can you work on-site where this job is?", so a confirmed Yes already covers the job's location
+// and now MATCHES whatever city is recorded. "No" still FAILS and "Not sure" still stays UNKNOWN (tests above);
+// remote requirements with a place restriction still check the city (remote tests below).
+test('confirmed on-site Yes matches even from a different city', () => assert.equal(location('Delhi', true).evaluatedRequirements[0].status, 'MATCHED'));
+test('on-site No still FAILS with no city', () => assert.equal(location(undefined, false).evaluatedRequirements[0].status, 'FAILED'));
+test('on-site Not sure still stays UNKNOWN with no city', () => assert.equal(location(undefined, undefined).evaluatedRequirements[0].status, 'UNKNOWN'));
+test('confirmed on-site Yes matches with no city, and no city is invented', () => {
   const result = location(undefined, true);
-  assert.equal(result.evaluatedRequirements[0].status, 'UNKNOWN');
+  assert.equal(result.evaluatedRequirements[0].status, 'MATCHED');
   assert.doesNotMatch(JSON.stringify(result.requirementTraces), /Karnataka|India/);
 });
 const remoteReq: OpportunityRequirement = { ...locationReq, title: 'Remote participation', sourceText: 'Remote participation permitted', normalizedValue: { isRemote: true } };

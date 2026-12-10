@@ -60,7 +60,7 @@ export function YourDetails({ fields, details, onChange }: { fields: Set<DetailF
         <AvailabilityToggle
           name="onsite"
           legend="Can you work on-site where this job is?"
-          hint="Only “No” can count against you. “Not sure” leaves it unknown. Add your city above too: on-site rules check both."
+          hint="Only “No” can count against you. “Not sure” leaves it unknown."
           value={details.onSite}
           onChange={set("onSite")}
         />
