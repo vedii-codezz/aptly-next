@@ -76,7 +76,7 @@ export default function Home() {
               <span data-strike aria-hidden className="absolute top-1/2 -right-2 -left-2 h-1.5 origin-left -rotate-6 bg-accent-fill" />
             </p>
             <p className="mt-3 font-mono text-xs text-ink-2">An illustrative match score, not from any real tool</p>
-            <div data-parallax aria-hidden className="mt-12 grid w-40 gap-2.5">
+            <div data-parallax aria-hidden className="mt-12 hidden w-40 gap-2.5 sm:grid">
               {[100, 80, 92, 64, 86].map((w) => <span key={w} className="block h-px bg-sage" style={{ width: `${w}%` }} />)}
             </div>
           </div>
@@ -127,9 +127,9 @@ export default function Home() {
         <h3 className="mt-20 font-mono text-sm text-ink-2">Four statuses, and nothing in between</h3>
         <Stagger as="dl" className="mt-4 grid border-t border-rule sm:grid-cols-2">
           {(Object.keys(statusMeaning) as RequirementStatus[]).map((s) => (
-            <Item key={s} className="flex gap-3 border-b border-rule py-4 sm:odd:pr-8">
-              <dt className="w-24 shrink-0"><StatusMark status={s} /></dt>
-              <dd className="text-ink-2">{statusMeaning[s]}</dd>
+            <Item key={s} className="flex flex-col gap-1 border-b border-rule py-4 sm:flex-row sm:gap-3 sm:odd:pr-8">
+              <dt className="shrink-0 sm:w-24"><StatusMark status={s} /></dt>
+              <dd className="min-w-0 break-words text-ink-2">{statusMeaning[s]}</dd>
             </Item>
           ))}
         </Stagger>
@@ -172,7 +172,7 @@ export default function Home() {
           </Item>
         </Stagger>
         <div className="relative mt-10">
-        <div data-parallax aria-hidden className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2.5 bg-rule" />
+        <div data-parallax="behind" aria-hidden className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2.5 bg-rule" />
         <div data-rise className="relative border border-ink bg-paper">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-3 font-mono text-xs text-ink-2 sm:px-8">
             <span>{sample.opportunity.title}</span>
@@ -198,7 +198,7 @@ export default function Home() {
 
       {/* Close */}
       <section aria-labelledby="close" className="relative overflow-hidden border-t border-ink">
-        <div data-parallax aria-hidden className="pointer-events-none absolute -right-10 bottom-10 size-40 rounded-full border-[5px] border-double border-gold opacity-60 sm:right-[max(2rem,calc(50%-30rem))] sm:size-52" />
+        <div data-parallax aria-hidden className="pointer-events-none absolute right-[max(2rem,calc(50%-30rem))] bottom-10 hidden size-52 rounded-full border-[5px] border-double border-gold opacity-60 sm:block" />
         <Stagger className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 md:py-28">
           <Item><h2 id="close" className="max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight text-balance sm:text-7xl">Bring a resume and a job posting.</h2></Item>
           <Item>

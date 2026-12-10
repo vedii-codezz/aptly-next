@@ -57,6 +57,46 @@ test("hero headline lines are fully revealed by the animation itself", async ({ 
   expect(offsets.every((y) => Math.abs(y) < 1)).toBe(true);
 });
 
+test.describe("narrow phone (390px)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the status key and its section fit inside the screen", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("section[aria-labelledby=how]");
+    await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900);
+    const overflow = await section.evaluate((sec) => {
+      const width = document.documentElement.clientWidth;
+      return [...sec.querySelectorAll<HTMLElement>("*")]
+        .filter((el) => !el.closest("[aria-hidden=true]") && el.getClientRects().length)
+        .filter((el) => el.getBoundingClientRect().right > width + 0.5 || el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible")
+        .map((el) => `${el.tagName} "${el.textContent?.trim().slice(0, 30)}"`);
+    });
+    expect(overflow).toEqual([]);
+    // Each description sits inside the viewport, wrapping instead of running off the edge.
+    const dd = await section.locator("dd").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+    expect(dd.length).toBe(4);
+    expect(dd.every((r) => r <= 390)).toBe(true);
+  });
+
+  test("decorative marks stay clear of text and buttons", async ({ page }) => {
+    await page.goto("/");
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= h; y += 400) { await page.evaluate((y) => window.scrollTo(0, y), y); await page.waitForTimeout(30); }
+    await page.waitForTimeout(600);
+    const clashes = await page.evaluate(() => {
+      const box = (el: Element) => { const r = el.getBoundingClientRect(); return { l: r.left + scrollX, r: r.right + scrollX, t: r.top + scrollY, b: r.bottom + scrollY }; };
+      const hit = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+      // The sample's block is deliberately behind the opaque report frame.
+      const marks = [...document.querySelectorAll("[data-parallax]:not([data-parallax=behind])")].filter((el) => getComputedStyle(el).display !== "none");
+      const content = [...document.querySelectorAll("main h1, main h2, main h3, main p, main a, main button, main dd, main dt")];
+      return marks.flatMap((m) => content.filter((c) => hit(box(m), box(c))).map((c) => `${m.tagName}.${m.className.toString().slice(0, 20)} × ${c.tagName} "${c.textContent?.trim().slice(0, 25)}"`));
+    });
+    expect(clashes).toEqual([]);
+  });
+});
+
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
