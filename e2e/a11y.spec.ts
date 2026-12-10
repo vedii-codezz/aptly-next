@@ -48,6 +48,15 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("hero headline lines are fully revealed by the animation itself", async ({ page }) => {
+  await page.goto("/");
+  // Well before the 2.5s CSS safety net, so this checks the GSAP reveal, not the fallback.
+  await page.waitForTimeout(1600);
+  const offsets = await page.locator("[data-line]").evaluateAll((ls) => ls.map((l) => new DOMMatrix(getComputedStyle(l).transform).m42));
+  expect(offsets.length).toBe(2);
+  expect(offsets.every((y) => Math.abs(y) < 1)).toBe(true);
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

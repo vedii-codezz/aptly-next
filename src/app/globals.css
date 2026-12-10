@@ -2,30 +2,46 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Light: warm paper, iron-gall ink. Status inks are tuned for >= 4.5:1 on --paper and --paper-2. */
+/*
+ * Palette: paper #F4EEE4, ink #000000 / #1F1F1F, oxblood #8B0D1A, gold #D4AF37, forest #0F3D2E, sage #A7B59B.
+ * Gold and sage fail as text on paper, so text uses derived shades and the originals stay as fills and rules.
+ * Every text and status colour is >= 4.5:1 on --paper and --paper-2 in both themes.
+ */
 :root {
-  --paper: #f4efe5;
-  --paper-2: #ebe4d6;
-  --ink: #1d1a16;
-  --ink-2: #5b544a;
-  --rule: #d3c9b7;
-  --matched: #2c6446;
-  --partial: #82540a;
-  --failed: #a1352a;
-  --unknown: #475468;
+  --paper: #f4eee4;
+  --paper-2: #e6e4d7; /* derived: paper + 18% sage */
+  --ink: #000000;
+  --ink-2: #5f5d5a; /* derived secondary text, 5.69:1 */
+  --rule: #a7b59b; /* sage, dividers only */
+  --field: #7a8e69; /* derived sage, 3.08:1 for control borders */
+  --accent: #8b0d1a; /* oxblood: links, focus accents */
+  --accent-fill: #8b0d1a;
+  --on-accent: #f4eee4;
+  --gold: #d4af37;
+  --sage: #a7b59b;
+  --matched: #0f3d2e; /* forest */
+  --partial: #78621a; /* derived gold for text, 5.11:1 */
+  --failed: #8b0d1a; /* oxblood */
+  --unknown: #5a694e; /* derived sage for text, 5.10:1 */
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --paper: #15130f;
-  --paper-2: #1f1c17;
-  --ink: #ebe4d7;
-  --ink-2: #a69d8e;
-  --rule: #3a342b;
-  --matched: #82c39c;
-  --partial: #dcab5e;
-  --failed: #e8877a;
-  --unknown: #a9b6c9;
+  --paper: #1f1f1f;
+  --paper-2: #000000;
+  --ink: #f4eee4;
+  --ink-2: #b4b0a9; /* derived: 70% paper + 30% #1F1F1F */
+  --rule: #778170; /* derived: sage + 35% #1F1F1F */
+  --field: #a7b59b;
+  --accent: #ee4e5e; /* derived oxblood, lightened to 4.62:1 */
+  --accent-fill: #8b0d1a;
+  --on-accent: #f4eee4;
+  --gold: #d4af37;
+  --sage: #a7b59b;
+  --matched: #269973; /* derived forest, lightened to 4.62:1 */
+  --partial: #d4af37;
+  --failed: #ee4e5e;
+  --unknown: #a7b59b;
   color-scheme: dark;
 }
 
@@ -35,6 +51,12 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-rule: var(--rule);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-gold: var(--gold);
+  --color-sage: var(--sage);
   --color-matched: var(--matched);
   --color-partial: var(--partial);
   --color-failed: var(--failed);
@@ -55,8 +77,8 @@
     font-family: var(--font-sans);
   }
   ::selection {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--gold);
+    color: #000000;
   }
   :focus-visible {
     outline: 2px solid var(--ink);
@@ -75,17 +97,68 @@
     [data-reveal] {
       opacity: 1 !important;
     }
-    [data-reveal="row"] {
+    [data-reveal="row"],
+    [data-line] {
       transform: none !important;
+    }
+    [data-reveal="stamp"] {
+      transform: rotate(-4deg) !important;
     }
   }
 }
 
-/* Scroll-in rows start at opacity 0; a printed report must show every row. */
+/* Links never rely on oxblood alone (it is also the Failed colour): always underlined in gold. */
+@utility link {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: text-decoration-thickness 150ms ease;
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* Hero lines start below their mask only when JS and full motion are on (class set before paint). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-line] {
+    transform: translateY(105%);
+    /* Safety net: if the animation script never runs, the line still appears. */
+    animation: aptly-unmask 0s 2.5s forwards;
+  }
+  .js [data-hero-after] {
+    opacity: 0;
+    animation: aptly-unhide 0s 2.5s forwards;
+  }
+}
+@keyframes aptly-unmask {
+  to {
+    transform: none;
+  }
+}
+@keyframes aptly-unhide {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Animated elements can be mid-reveal; a printed page must show everything in its final state. */
 @media print {
-  [style*="opacity"] {
+  [style*="opacity"],
+  [data-reveal],
+  [data-line],
+  [data-parallax],
+  [data-step-num],
+  [data-hero-after] {
     opacity: 1 !important;
     transform: none !important;
+  }
+  [data-reveal="stamp"] {
+    transform: rotate(-4deg) !important;
+  }
+  [data-progress] {
+    display: none;
   }
   header nav {
     display: none;

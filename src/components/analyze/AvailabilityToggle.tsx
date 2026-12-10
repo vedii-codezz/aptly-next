@@ -26,11 +26,11 @@ export function AvailabilityToggle({
     <fieldset>
       <legend className="font-medium">{legend}</legend>
       {hint && <p className="mt-0.5 text-sm text-ink-2">{hint}</p>}
-      <div className="mt-3 inline-flex border border-rule">
+      <div className="mt-3 inline-flex border border-field">
         {options.map((o) => (
           <label
             key={o.value}
-            className="relative cursor-pointer border-r border-rule px-4 py-2 text-sm last:border-r-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+            className="relative cursor-pointer border-r border-field px-4 py-2 text-sm last:border-r-0 has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
           >
             <input
               type="radio"

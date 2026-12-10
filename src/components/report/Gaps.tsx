@@ -1,3 +1,4 @@
+import { Item, Stagger } from "@/components/ui/Reveal";
 import type { GapCategorization } from "@/types/analysis";
 import type { DetailedGapItem } from "@/types/trace";
 
@@ -17,11 +18,11 @@ export function Gaps({ gaps }: { gaps: GapCategorization }) {
         <div key={g.key}>
           <h3 className="text-lg font-medium">{g.title}</h3>
           <p className="text-sm text-ink-2">{g.blurb}</p>
-          <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          <Stagger as="ul" className="mt-4 divide-y divide-rule border-y border-rule">
             {gaps[g.key].map((gap) => (
               <GapItem key={gap.id} gap={gap} />
             ))}
-          </ul>
+          </Stagger>
         </div>
       ))}
     </div>
@@ -30,7 +31,7 @@ export function Gaps({ gaps }: { gaps: GapCategorization }) {
 
 function GapItem({ gap }: { gap: DetailedGapItem }) {
   return (
-    <li className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
+    <Item as="li" className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
       <div>
         <p className="font-medium">{gap.title}</p>
         {gap.currentEvidence && <p className="mt-1 text-sm text-ink-2">Now: {gap.currentEvidence}</p>}
@@ -39,6 +40,6 @@ function GapItem({ gap }: { gap: DetailedGapItem }) {
         <span className="font-mono text-xs text-ink-2">next step </span>
         {gap.nextAction}
       </p>
-    </li>
+    </Item>
   );
 }

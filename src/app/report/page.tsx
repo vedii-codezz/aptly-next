@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { useEffect, useState } from "react";
 import { Report } from "@/components/report/Report";
 import { REPORT_STORAGE_KEY, type Report as ReportData } from "@/lib/report";
@@ -28,10 +29,10 @@ export default function ReportPage() {
           Reports live only in the browser tab that made them. If you closed the tab or opened a link, the report is gone.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <Link href="/analyze" className="rounded-full bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-85">
+          <Link href="/analyze" className={primaryButton}>
             Start an analysis
           </Link>
-          <Link href="/report/sample" className="rounded-full border border-rule px-5 py-2.5 hover:border-ink">
+          <Link href="/report/sample" className={secondaryButton}>
             See a sample report
           </Link>
         </div>

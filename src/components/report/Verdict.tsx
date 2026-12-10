@@ -19,12 +19,14 @@ export function Verdict({ analysis, strategy }: { analysis: AnalysisResult; stra
   return (
     <div>
       <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
+        {/* The stamp thuds in when it enters view: oversized and twisted, then pressed flat at a slight tilt. */}
         <motion.p
-          data-reveal
-          initial={reduce ? false : { opacity: 0, scale: 1.7, rotate: -12 }}
-          animate={{ opacity: 1, scale: 1, rotate: -4 }}
-          transition={{ type: "spring", stiffness: 420, damping: 20, mass: 0.9, delay: 0.2 }}
-          className={`justify-self-start border-[3px] border-double border-current px-5 py-3 font-mono text-xl font-medium tracking-wide uppercase sm:text-2xl ${stampTone[verdict.verdict]}`}
+          data-reveal="stamp"
+          initial={reduce ? false : { opacity: 0, scale: 1.6, rotate: -14 }}
+          whileInView={{ opacity: 1, scale: 1, rotate: -4 }}
+          viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+          transition={{ type: "spring", stiffness: 520, damping: 18, mass: 1.1, delay: 0.1 }}
+          className={`justify-self-start border-[4px] border-double border-gold px-5 py-3 font-mono text-xl font-medium tracking-wide uppercase sm:text-2xl ${stampTone[verdict.verdict]}`}
         >
           {verdict.badgeLabel}
         </motion.p>

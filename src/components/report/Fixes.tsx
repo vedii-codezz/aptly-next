@@ -1,6 +1,7 @@
 import { isSkillRequirement } from "@/lib/eligibility/summary";
 import type { AnalysisResult } from "@/types/analysis";
 import type { ResumeFitAnalysis } from "@/types/resume";
+import { Item, Stagger } from "@/components/ui/Reveal";
 import { importanceName, Receipt } from "./marks";
 
 export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; analysis: AnalysisResult }) {
@@ -19,17 +20,17 @@ export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; a
         <div>
           <h3 className="text-lg font-medium">Skills the posting asks for that your resume never mentions</h3>
           <p className="text-sm text-ink-2">Add it if you have it, with a project or job that shows it in use. If you don&apos;t, leave it off. These affect fit, never eligibility.</p>
-          <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          <Stagger as="ul" className="mt-4 divide-y divide-rule border-y border-rule">
             {unmentioned.map((r) => (
-              <li key={r.id} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
+              <Item as="li" key={r.id} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
                 <p>
                   <span className="font-medium">{r.title}</span>{" "}
                   <span className="font-mono text-xs text-ink-2">{importanceName[r.importance].toLowerCase()}</span>
                 </p>
                 <p className="text-sm text-ink-2">{r.sourceText}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       )}
 
@@ -37,14 +38,14 @@ export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; a
         <div>
           <h3 className="text-lg font-medium">Say it on the page</h3>
           <p className="text-sm text-ink-2">You have the evidence, but the resume doesn&apos;t make it clear.</p>
-          <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          <Stagger as="ul" className="mt-4 divide-y divide-rule border-y border-rule">
             {disconnects.map((d) => (
-              <li key={d.id} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
+              <Item as="li" key={d.id} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
                 <p className="font-medium">{d.requirementTitle}</p>
                 <p className="text-sm">{d.howToFix}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       )}
 
@@ -52,9 +53,9 @@ export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; a
         <div>
           <h3 className="text-lg font-medium">Bullets that undersell the work</h3>
           <p className="text-sm text-ink-2">Rewrite these yourself, with your own real numbers. Aptly won&apos;t invent results for you.</p>
-          <ul className="mt-4 grid gap-6">
+          <Stagger as="ul" className="mt-4 grid gap-6">
             {thin.map((b) => (
-              <li key={b.id} className="grid gap-3 md:grid-cols-[1fr_1fr] md:gap-8">
+              <Item as="li" key={b.id} className="grid gap-3 md:grid-cols-[1fr_1fr] md:gap-8">
                 <Receipt label={`your bullet${b.projectNameOrContext ? ` · ${b.projectNameOrContext}` : ""}`}>{b.rawText}</Receipt>
                 <div className="text-sm">
                   <ul className="list-disc space-y-1 pl-5">
@@ -66,9 +67,9 @@ export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; a
                     <span className="text-ink">shape</span> {b.recommendedFormula}
                   </p>
                 </div>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       )}
 
@@ -76,14 +77,14 @@ export function Fixes({ resumeFit, analysis }: { resumeFit: ResumeFitAnalysis; a
         <div>
           <h3 className="text-lg font-medium">Skills listed without proof</h3>
           <p className="text-sm text-ink-2">Named on the resume, but no project or job shows them in use.</p>
-          <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          <Stagger as="ul" className="mt-4 divide-y divide-rule border-y border-rule">
             {unbacked.map((c) => (
-              <li key={c.skill} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
+              <Item as="li" key={c.skill} className="grid gap-2 py-5 md:grid-cols-[1fr_1fr] md:gap-8">
                 <p className="font-medium">{c.skill}</p>
                 <p className="text-sm text-ink-2">{c.warningMessage}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       )}
     </div>

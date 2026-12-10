@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Runs before paint so the saved or system theme never flashes the wrong palette.
-const themeScript = `try{var t=localStorage.getItem("aptly-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}`;
+const themeScript = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("aptly-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,11 +23,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Without JS nothing animates in, so reveal states must not hide content. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}[data-reveal="stamp"]{transform:rotate(-4deg)!important}`}</style>
         </noscript>
       </head>
       <body className="min-h-dvh bg-paper text-ink">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-accent-fill focus:px-3 focus:py-2 focus:text-on-accent">
           Skip to content
         </a>
         <MotionProvider>

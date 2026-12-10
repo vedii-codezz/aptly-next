@@ -11,6 +11,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  *   [data-ledger-row]   rows that replace it, revealed in sequence
  *   [data-draw-line]    the "how it works" spine, drawn top to bottom
  *   [data-rise]         the sample report settling into place
+ *   [data-line]         hero headline lines, rising from behind their masks on load
+ *   [data-hero-after]   hero text that follows the headline
+ *   [data-step-num]     how-it-works numbers, ticking in as the drawn line reaches them
+ *   [data-parallax]     one decorative element per section, drifting at most 40px (never text)
+ * Only transform and opacity are animated. The CSS keeps hero lines masked until this runs.
  */
 export function ScrollMoments({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -19,6 +24,26 @@ export function ScrollMoments({ children }: { children: React.ReactNode }) {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const hero = gsap.timeline({ defaults: { ease: "power4.out" } });
+      hero
+        // y: 0 drops the pixel offset GSAP parses from the CSS mask state, so only yPercent moves the line.
+        .fromTo("[data-line]", { y: 0, yPercent: 105 }, { y: 0, yPercent: 0, duration: 0.95, stagger: 0.14 })
+        .fromTo("[data-hero-after]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, "-=0.55");
+
+      gsap.utils.toArray<HTMLElement>("[data-step-num]").forEach((el) => {
+        gsap.fromTo(el, { opacity: 0, scale: 0.4 }, {
+          opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)",
+          scrollTrigger: { trigger: el, start: "top 65%", once: true },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+        gsap.fromTo(el, { y: 20 }, {
+          y: -20, ease: "none",
+          scrollTrigger: { trigger: el.closest("section") ?? el, start: "top bottom", end: "bottom top", scrub: true },
+        });
+      });
+
       const strike = root.current!.querySelector("[data-strike]");
       if (strike) {
         gsap.fromTo(strike, { scaleX: 0 }, {

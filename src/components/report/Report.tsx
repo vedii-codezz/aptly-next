@@ -4,6 +4,7 @@ import { AtsIssues } from "./AtsIssues";
 import { Fixes } from "./Fixes";
 import { Gaps } from "./Gaps";
 import { importanceName, ReportSection } from "./marks";
+import { ReadingProgress } from "./ReadingProgress";
 import { RequirementRow } from "./RequirementRow";
 import { Verdict } from "./Verdict";
 
@@ -17,6 +18,7 @@ export function Report({ report, notice }: { report: ReportData; notice?: React.
 
   return (
     <article className="mx-auto max-w-5xl px-5 pt-10 pb-24 sm:px-8 sm:pt-14">
+      <ReadingProgress />
       {notice}
       <header>
         <p className="font-mono text-sm text-ink-2">
@@ -45,8 +47,8 @@ export function Report({ report, notice }: { report: ReportData; notice?: React.
                 {importanceName[importance]} · {rows.length}
               </h3>
               <ul className="border-t border-rule">
-                {rows.map((r) => (
-                  <RequirementRow key={r.id} requirement={r} trace={traceById.get(r.id)} resumeTrace={resumeById.get(r.id)} />
+                {rows.map((r, i) => (
+                  <RequirementRow key={r.id} index={i} requirement={r} trace={traceById.get(r.id)} resumeTrace={resumeById.get(r.id)} />
                 ))}
               </ul>
             </div>

@@ -19,7 +19,7 @@ export function ThemeToggle() {
         setTheme(next);
       }}
       aria-label={theme ? `Switch to ${next} mode` : "Toggle color theme"}
-      className="grid size-9 place-items-center rounded-full border border-rule text-ink-2 transition-colors hover:border-ink hover:text-ink"
+      className="grid size-9 place-items-center rounded-full border border-field text-ink-2 transition-colors hover:border-ink hover:text-ink"
     >
       <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.4">
         <circle cx="8" cy="8" r="5.5" />

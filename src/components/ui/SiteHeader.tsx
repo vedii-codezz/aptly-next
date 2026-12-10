@@ -9,10 +9,10 @@ export function SiteHeader() {
           Aptly
         </Link>
         <nav aria-label="Main" className="flex items-center gap-5 text-sm">
-          <Link href="/report/sample" className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+          <Link href="/report/sample" className="link">
             Sample report
           </Link>
-          <Link href="/analyze" className="rounded-full bg-ink px-4 py-2 font-medium text-paper transition-opacity hover:opacity-85">
+          <Link href="/analyze" className="rounded-full bg-accent-fill px-4 py-2 font-medium text-on-accent transition-opacity hover:opacity-85">
             Analyze
           </Link>
           <ThemeToggle />

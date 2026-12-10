@@ -134,7 +134,7 @@ export default function AnalyzePage() {
                   Aptly uses Gemini to read the requirements out of a job posting, and this server has no Gemini API key set up. Your text is still here.
                   Whoever runs this server can add <code className="font-mono text-xs">GEMINI_API_KEY</code> to switch it on.
                 </p>
-                <Link href="/report/sample" className="mt-3 inline-block text-sm underline underline-offset-4">
+                <Link href="/report/sample" className="link mt-3 inline-block text-sm">
                   See a sample report meanwhile
                 </Link>
               </div>

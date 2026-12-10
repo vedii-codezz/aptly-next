@@ -25,7 +25,9 @@ export function RequirementRow({
   requirement,
   trace,
   resumeTrace,
+  index = 0,
 }: {
+  index?: number;
   requirement: OpportunityRequirement;
   trace?: RequirementTrace;
   resumeTrace?: RequirementResumeTrace;
@@ -38,14 +40,28 @@ export function RequirementRow({
   return (
     <motion.li
       data-reveal="row"
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? false : "hidden"}
+      whileInView="show"
+      viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+      variants={{
+        hidden: { opacity: 0, x: -24 },
+        // Rows already on screen together still arrive one by one.
+        show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 5) * 0.07 } },
+      }}
       className="grid gap-4 border-b border-rule py-8 md:grid-cols-[8.5rem_1fr] md:gap-8"
     >
       <div className="flex items-center gap-3 md:block">
-        <StatusMark status={requirement.status} />
+        {/* The status mark "inks in" just after its row: pressed down from slightly large. */}
+        <motion.span
+          data-reveal="row"
+          className="inline-block origin-left"
+          variants={{
+            hidden: { opacity: 0, scale: 1.4 },
+            show: { opacity: 1, scale: 1, transition: { duration: 0.35, ease: [0.3, 1.4, 0.5, 1], delay: Math.min(index, 5) * 0.07 + 0.25 } },
+          }}
+        >
+          <StatusMark status={requirement.status} />
+        </motion.span>
         <p className="font-mono text-xs text-ink-2 md:mt-1">{importanceName[requirement.importance]}</p>
       </div>
 
